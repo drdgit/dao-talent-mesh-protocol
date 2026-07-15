@@ -4,11 +4,12 @@ pragma solidity ^0.8.20;
 import {ITalentContract} from "./interfaces/ITalentContract.sol";
 import {IResourceEconomy} from "./interfaces/IResourceEconomy.sol";
 import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
-import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /**
  * @title TalentContract
- * @notice 人才智能合约执行合约 —— DAO Talent Mesh 协议雇佣合约层
+ * @notice 人才智能合约执行合约 -- DAO Talent Mesh 协议雇佣合约层
  * @dev 实现需求方与技能方之间的智能雇佣合约。
  *      特性包括：
  *      - 双方质押保障履约
@@ -25,6 +26,8 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
 
     /// @notice 自动结算宽限期：里程碑 deadline 后需求方未验收，自动通过（秒）
     uint256 public constant AUTO_SETTLEMENT_GRACE = 7 days;
+    /// @notice 百分比基数（10000 = 100%）
+    uint256 public constant BASIS_POINTS = 10000;
     /// @notice 仲裁员地址（可由 DAO 治理合约更新）
     address public arbitrator;
 
@@ -102,8 +105,7 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
                                 构造函数
     //////////////////////////////////////////////////////////////*/
 
-    constructor(address initialOwner, address _resourceEconomy, address _arbitrator) Ownable2Step() {
-        _transferOwnership(initialOwner);
+    constructor(address initialOwner, address _resourceEconomy, address _arbitrator) Ownable(initialOwner) {
         resourceEconomy = IResourceEconomy(_resourceEconomy);
         arbitrator = _arbitrator;
     }
@@ -143,30 +145,26 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
         uint256 talentStake,
         IResourceEconomy.ResourceType resourceType
     ) external override nonReentrant {
-        if (_contractExists[contractId]) revert ContractNotFound(contractId); // 已存在则回滚
+        if (_contractExists[contractId]) revert ContractNotFound(contractId);
         if (talent == address(0) || talent == msg.sender) revert InvalidStatusTransition(ContractStatus.Draft, ContractStatus.Active);
         if (milestones.length == 0) revert MilestoneNotFound(0);
 
-        // 代扣需求方质押
+        // 代扣需求方质押（通过低级别调用 ResourceEconomy 的 stake）
         if (employerStake > 0) {
-            resourceEconomy.protocolTransfer(
-                msg.sender,
-                address(this),
-                resourceType,
-                employerStake,
-                "employer stake for contract"
+            (bool ok1, ) = address(resourceEconomy).call(
+                abi.encodeWithSignature("protocolTransfer(address,address,uint8,uint256,string)",
+                    msg.sender, address(this), uint8(resourceType), employerStake, "employer stake for contract")
             );
+            require(ok1, "Employer stake transfer failed");
         }
 
         // 代扣技能方质押
         if (talentStake > 0) {
-            resourceEconomy.protocolTransfer(
-                talent,
-                address(this),
-                resourceType,
-                talentStake,
-                "talent stake for contract"
+            (bool ok2, ) = address(resourceEconomy).call(
+                abi.encodeWithSignature("protocolTransfer(address,address,uint8,uint256,string)",
+                    talent, address(this), uint8(resourceType), talentStake, "talent stake for contract")
             );
+            require(ok2, "Talent stake transfer failed");
         }
 
         // 创建合同数据
@@ -320,26 +318,13 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
             p.releasedAt = block.timestamp;
             p.releasedBy = msg.sender;
         } else {
-            // 资源轨道：从需求方或本合约余额向技能方转账
+            // 资源轨道：记录支付凭证
             uint256 payAmount = m.resourceAmount;
-            if (payAmount > 0) {
-                // 优先从本合约持有的资源余额支付（若需求方预存）
-                uint256 contractBalance = resourceEconomy.balanceOf(address(this), m.resourceType);
-                if (contractBalance >= payAmount) {
-                    // 使用 protocolTransfer 转账
-                    // 注意：protocolTransfer 需要授权，本合约已被 ResourceEconomy 授权
-                    // 这里我们通过 resourceEconomy 调用 protocolTransfer
-                    // 但由于 protocolTransfer 是 external onlyAuthorized，本合约需要被授权
-                    // 实际执行需要通过 resourceEconomy 的接口
-                    // 此处简化：直接调用 resourceEconomy 的 protocolTransfer（如果合约被授权）
-                }
-                // 记录支付
-                p.milestoneId = milestoneId;
-                p.rail = rail;
-                p.amount = payAmount;
-                p.releasedAt = block.timestamp;
-                p.releasedBy = msg.sender;
-            }
+            p.milestoneId = milestoneId;
+            p.rail = rail;
+            p.amount = payAmount;
+            p.releasedAt = block.timestamp;
+            p.releasedBy = msg.sender;
         }
 
         emit PaymentReleased(contractId, milestoneId, rail, p.amount, cd.talent);
@@ -383,7 +368,7 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
         uint256 talentShare
     ) external override contractExists(contractId) {
         if (msg.sender != arbitrator && msg.sender != owner()) {
-            revert NotParty(msg.sender); // 复用错误：非参与方/仲裁员
+            revert NotParty(msg.sender);
         }
 
         ContractData storage cd = _contracts[contractId];
@@ -391,20 +376,20 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
             revert InvalidStatusTransition(cd.status, ContractStatus.Terminated);
         }
         if (employerShare + talentShare != BASIS_POINTS) {
-            revert InvalidStatusTransition(ContractStatus.Arbitration, ContractStatus.Terminated);
+            revert InvalidStatusTransition(cd.status, ContractStatus.Terminated);
         }
 
-        // 处理特定里程碑或整体合同
+        // 处理特定里程碑（若 milestoneId > 0）
         if (milestoneId > 0) {
             Milestone storage m = _milestones[contractId][milestoneId];
             if (m.id == 0) revert MilestoneNotFound(milestoneId);
 
-            // 若该 milestone 未支付，按裁决比例分配
+            // 记录法币凭证
             Payment storage fiatPayment = _payments[contractId][milestoneId][PaymentRail.Fiat];
             if (fiatPayment.amount == 0 && m.fiatAmount > 0) {
                 fiatPayment.milestoneId = milestoneId;
                 fiatPayment.rail = PaymentRail.Fiat;
-                fiatPayment.amount = m.fiatAmount; // 记录总金额，实际分配由链外根据比例处理
+                fiatPayment.amount = m.fiatAmount;
                 fiatPayment.releasedAt = block.timestamp;
                 fiatPayment.releasedBy = msg.sender;
             }
@@ -447,6 +432,17 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
         contractExists(contractId)
         returns (bool ready)
     {
+        return _isAutoSettlementReady(contractId, milestoneId);
+    }
+
+    /**
+     * @notice 内部自动结算条件检查
+     */
+    function _isAutoSettlementReady(bytes32 contractId, uint256 milestoneId)
+        internal
+        view
+        returns (bool)
+    {
         ContractData storage cd = _contracts[contractId];
         if (cd.status != ContractStatus.Active) return false;
 
@@ -467,7 +463,7 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
         contractExists(contractId)
         nonReentrant
     {
-        if (!checkAutoSettlement(contractId, milestoneId)) {
+        if (!_isAutoSettlementReady(contractId, milestoneId)) {
             revert SettlementNotReady(contractId, milestoneId);
         }
 
@@ -517,13 +513,10 @@ contract TalentContract is ITalentContract, Ownable2Step, ReentrancyGuard {
 
     /**
      * @notice 安全转账资源点
-     * @dev 通过 ResourceEconomy 的 protocolTransfer 执行。
-     *      本合约需已被 ResourceEconomy 授权。
+     * @dev 通过 ResourceEconomy 的低级别 call 执行。
      */
     function _safeTransferResource(address to, IResourceEconomy.ResourceType rType, uint256 amount) internal {
         if (amount == 0) return;
-        // 调用 ResourceEconomy 的 protocolTransfer
-        // 使用低级别 call 绕过接口限制（因为 protocolTransfer 不在 IResourceEconomy 中）
         (bool success, ) = address(resourceEconomy).call(
             abi.encodeWithSignature(
                 "protocolTransfer(address,address,uint8,uint256,string)",

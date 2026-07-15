@@ -2,7 +2,6 @@
   "name": "@daotalentmesh/protocol",
   "version": "0.1.0",
   "description": "DAO HR Matcher Protocol - Decentralized talent matching protocol for DAO governance and human resource coordination",
-  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -40,6 +39,12 @@
   "engines": {
     "node": ">=18.0.0"
   },
-  "devDependencies": {},
-  "dependencies": {}
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
+    "dotenv": "^17.4.2",
+    "hardhat": "^2.28.6"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.6.1"
+  }
 }

@@ -3,7 +3,8 @@ pragma solidity ^0.8.20;
 
 import {IResourceEconomy} from "./interfaces/IResourceEconomy.sol";
 import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
-import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /**
  * @title ResourceEconomy
@@ -81,9 +82,7 @@ contract ResourceEconomy is IResourceEconomy, Ownable2Step, ReentrancyGuard {
                                 构造函数
     //////////////////////////////////////////////////////////////*/
 
-    constructor(address initialOwner) Ownable2Step() {
-        _transferOwnership(initialOwner);
-    }
+    constructor(address initialOwner) Ownable(initialOwner) {}
 
     /*//////////////////////////////////////////////////////////////
                             管理功能

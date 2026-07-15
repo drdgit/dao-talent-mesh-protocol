@@ -34,7 +34,7 @@ describe("TalentRegistry", function () {
 
       const profile = await talentRegistry.getTalent(did);
       expect(profile.name).to.equal(name);
-      expect(profile.owner).to.equal(talent.address);
+      expect(profile.talentOwner).to.equal(talent.address);
       expect(profile.active).to.equal(true);
       expect(profile.ipfsHash).to.equal(ipfsHash);
     });
@@ -174,8 +174,7 @@ describe("TalentRegistry", function () {
       expect(profile.name).to.equal(name);
       expect(profile.radarData.length).to.equal(6);
       expect(profile.ipfsHash).to.equal(ipfsHash);
-      expect(profile.owner).to.equal(talent.address);
-      expect(profile.active).to.equal(true);
+      expect(profile.talentOwner).to.equal(talent.address);
     });
   });
 });

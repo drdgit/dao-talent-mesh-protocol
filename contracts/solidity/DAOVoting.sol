@@ -4,7 +4,8 @@ pragma solidity ^0.8.20;
 import {IDAOVoting} from "./interfaces/IDAOVoting.sol";
 import {IResourceEconomy} from "./interfaces/IResourceEconomy.sol";
 import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
-import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /**
  * @title DAOVoting
@@ -77,8 +78,7 @@ contract DAOVoting is IDAOVoting, Ownable2Step, ReentrancyGuard {
                                 构造函数
     //////////////////////////////////////////////////////////////*/
 
-    constructor(address initialOwner, address _resourceEconomy) Ownable2Step() {
-        _transferOwnership(initialOwner);
+    constructor(address initialOwner, address _resourceEconomy) Ownable(initialOwner) {
         resourceEconomy = IResourceEconomy(_resourceEconomy);
     }
 
@@ -306,7 +306,7 @@ contract DAOVoting is IDAOVoting, Ownable2Step, ReentrancyGuard {
     {
         Proposal storage p = _proposals[proposalId];
         if (p.proposer != msg.sender && msg.sender != owner()) {
-            revert UnauthorizedCaller(msg.sender);
+            revert("Unauthorized: not proposer or owner");
         }
         if (p.status != ProposalStatus.Active && p.status != ProposalStatus.Pending) {
             revert ExecutionConditionsNotMet(proposalId, p.status);
