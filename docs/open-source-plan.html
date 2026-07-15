@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAO Talent Mesh - 开源计划书</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #e2e8f0; --text-secondary: #94a3b8; --muted: #64748b;
+    --accent: #00d4aa; --gold: #f59e0b; --danger: #ff6b6b;
+    --blue: #3b82f6; --purple: #a855f7;
+    --radius: 12px; --shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; line-height: 1.7; }
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 60px 0 40px; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+  .hero h1 { font-size: 2.4rem; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .hero .subtitle { font-size: 1.1rem; color: var(--text-secondary); }
+  .hero .badge-group { display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .badge { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  .badge-agpl { background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.3); }
+  .badge-protocol { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+  .badge-bep { background: rgba(245,158,11,0.15); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+
+  /* Sections */
+  h2 { font-size: 1.5rem; margin: 48px 0 20px; padding-bottom: 10px; border-bottom: 2px solid var(--accent); display: inline-block; }
+  h3 { font-size: 1.15rem; margin: 32px 0 14px; color: var(--accent); }
+  h4 { font-size: 1rem; margin: 20px 0 10px; color: var(--gold); }
+  p { margin-bottom: 14px; color: var(--text-secondary); }
+  ul, ol { margin: 12px 0 12px 24px; color: var(--text-secondary); }
+  li { margin-bottom: 8px; }
+  strong { color: var(--text); }
+  code { background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 4px; font-family: 'SF Mono',monospace; font-size: 0.9em; color: var(--gold); }
+  pre { background: rgba(0,0,0,0.3); padding: 16px; border-radius: var(--radius); overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 16px 0; border: 1px solid var(--border); }
+
+  /* Cards */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 20px 0; }
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-weight: 600; color: var(--text); }
+  .card-header .icon { font-size: 1.3rem; }
+
+  /* Callouts */
+  .callout { padding: 16px 20px; border-radius: var(--radius); margin: 16px 0; border-left: 4px solid; }
+  .callout-info { background: rgba(59,130,246,0.1); border-color: var(--blue); }
+  .callout-warn { background: rgba(245,158,11,0.1); border-color: var(--gold); }
+  .callout-danger { background: rgba(255,107,107,0.1); border-color: var(--danger); }
+  .callout-success { background: rgba(0,212,170,0.1); border-color: var(--accent); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: rgba(255,255,255,0.04); font-weight: 600; color: var(--text); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  /* Layer diagram */
+  .layer-stack { display: flex; flex-direction: column; gap: 2px; margin: 20px 0; }
+  .layer { padding: 16px 20px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .layer-open { background: rgba(0,212,170,0.12); border: 1px solid rgba(0,212,170,0.3); }
+  .layer-closed { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); }
+  .layer-label { font-weight: 600; }
+  .layer-desc { font-size: 13px; color: var(--muted); }
+  .layer-tag { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .tag-open { background: rgba(0,212,170,0.2); color: var(--accent); }
+  .tag-closed { background: rgba(245,158,11,0.2); color: var(--gold); }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 32px; margin: 20px 0; }
+  .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+  .timeline-item { position: relative; margin-bottom: 28px; }
+  .timeline-item::before { content: ''; position: absolute; left: -28px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); }
+  .timeline-item.done::before { background: var(--gold); }
+  .timeline-item.pending::before { background: var(--muted); }
+  .timeline-date { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .timeline-title { font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .timeline-desc { font-size: 14px; color: var(--text-secondary); }
+
+  /* Nav */
+  .toc { position: sticky; top: 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 40px; }
+  .toc h3 { margin: 0 0 12px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .toc a { display: block; padding: 6px 0; color: var(--text-secondary); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .toc a:hover { color: var(--accent); }
+  .toc a.sub { padding-left: 16px; font-size: 13px; }
+
+  .layout { display: grid; grid-template-columns: 220px 1fr; gap: 32px; }
+  @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } .toc { position: relative; } }
+
+  footer { text-align: center; padding: 40px 0; border-top: 1px solid var(--border); margin-top: 60px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="hero">
+  <h1>DAO Talent Mesh 开源计划</h1>
+  <p class="subtitle">协议层开源 · 服务层闭源 · 社区共治 · 双轨经济</p>
+  <div class="badge-group">
+    <span class="badge badge-agpl">AGPL v3</span>
+    <span class="badge badge-protocol">Protocol Layer Open Source</span>
+    <span class="badge badge-bep">BEP Governance</span>
+  </div>
+</div>
+
+<div class="layout">
+  <aside>
+    <nav class="toc">
+      <h3>目录</h3>
+      <a href="#philosophy">开源哲学</a>
+      <a href="#scope">开源范围</a>
+      <a href="#license">许可证策略</a>
+      <a href="#governance">治理机制</a>
+      <a href="#repo">仓库结构</a>
+      <a href="#bep">BEP 提案</a>
+      <a href="#contrib">贡献指南</a>
+      <a href="#api">API 规范</a>
+      <a href="#security">安全审计</a>
+      <a href="#roadmap">开源路线图</a>
+      <a href="#business">商业模式</a>
+      <a href="#compliance">合规说明</a>
+    </nav>
+  </aside>
+
+  <main>
+
+    <!-- 1. 开源哲学 -->
+    <section id="philosophy">
+      <h2>一、开源哲学</h2>
+      <p>DAO Talent Mesh 的核心理念是：<strong>能力存储在链上，信任通过验证建立</strong>。开源不是慈善，而是战略选择——协议层的开放能够最大化网络效应，而服务层的闭源确保项目的可持续运营。</p>
+
+      <div class="callout callout-success">
+        <strong>为什么开源协议层？</strong>
+        <ul style="margin-top:8px;">
+          <li><strong>网络效应</strong>：协议越开放，接入的企业、人才、评估者越多，匹配效率越高</li>
+          <li><strong>信任基础</strong>：代码透明是"信任后置"的前提——所有人都可以审计算法是否公平</li>
+          <li><strong>生态共建</strong>：第三方开发者可以基于协议构建垂直场景应用（设计、法律、医疗等）</li>
+          <li><strong>标准制定</strong>：率先开源的协议有更大机会成为行业标准（如 BT 协议之于 P2P）</li>
+          <li><strong>防御壁垒</strong>：开源协议难以被单一公司垄断，社区 fork 权形成终极制衡</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>为什么服务层保持闭源？</strong>
+        <ul style="margin-top:8px;">
+          <li><strong>商业可持续性</strong>：团队需要收入来源来维持协议开发和运营</li>
+          <li><strong>企业级服务</strong>：认证、客服、定制化对接需要专业团队支撑</li>
+          <li><strong>数据安全</strong>：企业客户的敏感招聘数据不能存储在完全开放的系统中</li>
+          <li><strong>合规要求</strong>：某些地区的劳动法规要求平台承担雇主责任</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. 开源范围 -->
+    <section id="scope">
+      <h2>二、开源范围界定（洋葱模型）</h2>
+      <p>采用"洋葱模型"分层开源策略，从核心协议向外逐层定义开放程度：</p>
+
+      <div class="layer-stack">
+        <div class="layer layer-open">
+          <div>
+            <div class="layer-label">🟢 核心协议层（完全开源）</div>
+            <div class="layer-desc">六维雷达算法 · 加权余弦匹配引擎 · 信誉计算 · 社区背书验证流程 · 智能合约接口定义</div>
+          </div>
+          <span class="layer-tag tag-open">AGPL v3</span>
+        </div>
+        <div class="layer layer-open">
+          <div>
+            <div class="layer-label">🟢 数据标准层（完全开源）</div>
+            <div class="layer-desc">人才档案 Schema · 企业评估 Schema · 岗位描述 Schema · 凭证验证标准 · API 接口规范</div>
+          </div>
+          <span class="layer-tag tag-open">AGPL v3</span>
+        </div>
+        <div class="layer layer-open">
+          <div>
+            <div class="layer-label">🟢 客户端 SDK（完全开源）</div>
+            <div class="layer-desc">JavaScript SDK · Python SDK · 钱包集成工具 · 雷达图渲染组件 · 链上交互封装</div>
+          </div>
+          <span class="layer-tag tag-open">AGPL v3</span>
+        </div>
+        <div class="layer layer-open">
+          <div>
+            <div class="layer-label">🟢 参考实现（完全开源）</div>
+            <div class="layer-desc">轻量级匹配节点 · 基础评估者客户端 · 命令行工具 · 测试网部署脚本</div>
+          </div>
+          <span class="layer-tag tag-open">AGPL v3</span>
+        </div>
+        <div class="layer layer-closed">
+          <div>
+            <div class="layer-label">🟡 基础设施服务层（闭源）</div>
+            <div class="layer-desc">主网节点运营 · 企业认证服务 · 链上数据索引 · 反作弊检测 · 客服系统</div>
+          </div>
+          <span class="layer-tag tag-closed">Proprietary</span>
+        </div>
+        <div class="layer layer-closed">
+          <div>
+            <div class="layer-label">🟡 商业数据层（闭源）</div>
+            <div class="layer-desc">市场分析报告 · 企业招聘数据 · 人才行为分析 · 薪酬基准数据库 · AI 训练数据</div>
+          </div>
+          <span class="layer-tag tag-closed">Proprietary</span>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>模块</th><th>开源状态</th><th>许可证</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>六维雷达匹配算法</td><td>🟢 开源</td><td>AGPL v3</td><td>核心匹配逻辑，包括权重配置、相似度计算、阈值判定</td></tr>
+          <tr><td>信誉评分系统</td><td>🟢 开源</td><td>AGPL v3</td><td>信誉计算公式、背书验证规则、Slash 逻辑</td></tr>
+          <tr><td>智能合约接口</td><td>🟢 开源</td><td>AGPL v3</td><td>合约 ABI、事件定义、调用规范（不含私钥管理）</td></tr>
+          <tr><td>数据 Schema</td><td>🟢 开源</td><td>AGPL v3</td><td>JSON Schema 定义，确保生态内数据互操作</td></tr>
+          <tr><td>客户端 SDK</td><td>🟢 开源</td><td>AGPL v3</td><td>降低第三方接入门槛</td></tr>
+          <tr><td>参考节点实现</td><td>🟢 开源</td><td>AGPL v3</td><td>任何人可运行自己的匹配节点</td></tr>
+          <tr><td>主网节点运营</td><td>🟡 闭源</td><td>-</td><td>官方运维，保证稳定性</td></tr>
+          <tr><td>企业认证服务</td><td>🟡 闭源</td><td>-</td><td>涉及商业判断和人工审核</td></tr>
+          <tr><td>反作弊引擎</td><td>🟡 闭源</td><td>-</td><td>公开规则会被绕过</td></tr>
+          <tr><td>UI/前端界面</td><td>🟡 闭源</td><td>-</td><td>品牌资产和用户体验设计</td></tr>
+          <tr><td>市场分析报告</td><td>🟡 闭源</td><td>-</td><td>商业数据产品</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. 许可证 -->
+    <section id="license">
+      <h2>三、许可证策略：AGPL v3</h2>
+      <p>DAO Talent Mesh 协议层采用 <strong>GNU Affero General Public License v3.0（AGPL v3）</strong>。这是 GPL 家族中最强的"传染性"许可证，特别适合网络服务类开源项目。</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="icon">✅</span> AGPL v3 的核心要求</div>
+          <ul>
+            <li><strong>源代码公开</strong>：任何分发（包括网络服务）都必须提供完整源代码</li>
+            <li><strong>衍生作品传染</strong>：基于本协议开发的任何产品都必须以 AGPL 开源</li>
+            <li><strong>专利授权</strong>：贡献者自动授予用户专利使用权</li>
+            <li><strong>禁止闭源 SaaS</strong>：即使只提供网络服务而不分发二进制文件，也必须开源</li>
+            <li><strong> Copyleft</strong>：下游无法通过修改后闭源来"窃取"社区成果</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="icon">🎯</span> 为什么选择 AGPL？</div>
+          <ul>
+            <li><strong>防御云厂商</strong>：防止 AWS/Azure 直接托管开源代码提供商业服务而不回馈社区</li>
+            <li><strong>保护社区劳动</strong>：确保所有改进都回馈给公共代码库</li>
+            <li><strong>强制透明</strong>：匹配算法的公平性可以通过代码审计验证</li>
+            <li><strong>生态统一</strong>：避免协议碎片化——所有 fork 必须保持兼容</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-danger">
+        <strong>⚠️ 商业授权选项</strong>
+        <p style="margin-top:8px;">对于希望在闭源产品中集成 DAO Talent Mesh 协议的企业，我们提供 <strong>商业授权（Commercial License）</strong> 作为替代方案。商业授权允许企业在不公开源代码的前提下使用协议，需支付授权费用。收入用于支持开源协议的持续开发。</p>
+      </div>
+
+      <h4>许可证兼容性矩阵</h4>
+      <table>
+        <thead>
+          <tr><th>许可证</th><th>可集成</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MIT / BSD / Apache 2.0</td><td>✅ 可以</td><td>这些宽松许可证允许被 AGPL 代码调用</td></tr>
+          <tr><td>GPL v2/v3</td><td>✅ 可以</td><td>同家族许可证，互相兼容</td></tr>
+          <tr><td>LGPL</td><td>✅ 可以</td><td>允许链接到 AGPL 库</td></tr>
+          <tr><td>专有/闭源</td><td>❌ 不可以</td><td>除非获得商业授权</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. 治理机制 -->
+    <section id="governance">
+      <h2>四、治理机制：BEP（协议增强提案）</h2>
+      <p>受 BitTorrent Enhancement Proposal（BEP）启发，DAO Talent Mesh 采用 <strong>BEP 治理模型</strong>来管理协议的演进。每个协议变更都必须经过提案、讨论、实施、审核四个阶段。</p>
+
+      <h4>BEP 类型</h4>
+      <table>
+        <thead>
+          <tr><th>类型</th><th>编号范围</th><th>说明</th><th>示例</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>BEP-C (Core)</td><td>1-99</td><td>核心协议变更，需全网节点升级</td><td>新增匹配维度、修改共识规则</td></tr>
+          <tr><td>BEP-I (Interface)</td><td>100-199</td><td>API / SDK 接口变更</td><td>新增 GraphQL 查询、修改响应格式</td></tr>
+          <tr><td>BEP-S (Standard)</td><td>200-299</td><td>数据标准与 Schema 变更</td><td>新增凭证类型、修改档案字段</td></tr>
+          <tr><td>BEP-P (Process)</td><td>300-399</td><td>治理流程与运营规则</td><td>评估者准入标准、Slash 规则调整</td></tr>
+          <tr><td>BEP-E (Economic)</td><td>400-499</td><td>经济模型参数变更</td><td>撮合费率调整、燃烧比例修改</td></tr>
+          <tr><td>BEP-I (Informational)</td><td>500+</td><td>信息性文档，无约束力</td><td>最佳实践指南、案例分析</td></tr>
+        </tbody>
+      </table>
+
+      <h4>BEP 生命周期</h4>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-date">第 1 阶段</div>
+          <div class="timeline-title">📝 草案（Draft）</div>
+          <div class="timeline-desc">任何社区成员可在 GitHub 提交 BEP 草案 PR。草案需包含：动机、技术规格、向后兼容性分析、参考实现。进入草案状态无需门槛。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">第 2 阶段</div>
+          <div class="timeline-title">💬 审议（Review）</div>
+          <div class="timeline-desc">草案在社区论坛公开讨论至少 14 天。核心开发者需提供技术可行性评估。社区通过投票表达支持/反对意见（质押算力点加权）。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">第 3 阶段</div>
+          <div class="timeline-title">🔧 实施（Implementation）</div>
+          <div class="timeline-desc">获得社区支持的 BEP 进入实施阶段。由核心团队或社区贡献者提交代码。必须包含：完整实现、单元测试、集成测试、文档更新。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">第 4 阶段</div>
+          <div class="timeline-title">✅ 审核（Audit）</div>
+          <div class="timeline-desc">代码提交后进入安全审核期（7-30 天，取决于 BEP 类型）。安全研究员可申请漏洞赏金。审核通过即合并至主分支。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">第 5 阶段</div>
+          <div class="timeline-title">🚀 生效（Active）</div>
+          <div class="timeline-desc">BEP 生效后，所有官方节点和参考实现必须在 30 天内完成升级。社区 fork 节点可自主选择是否跟进。</div>
+        </div>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>BEP 投票权重规则</strong>
+        <p style="margin-top:8px;">投票权重 = 质押算力点 × 信誉系数。信誉系数根据贡献历史动态调整：代码贡献者 1.5x、安全研究者 1.3x、长期评估者 1.2x、普通用户 1.0x。防止大户垄断治理。</p>
+      </div>
+    </section>
+
+    <!-- 5. 仓库结构 -->
+    <section id="repo">
+      <h2>五、代码仓库结构</h2>
+      <p>采用 Monorepo 结构管理所有开源组件，便于版本同步和跨模块测试。</p>
+
+      <pre><code>dao-talent-mesh-protocol/
+├── LICENSE                          # AGPL v3 许可证全文
+├── CONTRIBUTING.md                  # 贡献者指南
+├── CODE_OF_CONDUCT.md               # 行为准则
+├── SECURITY.md                      # 安全披露政策
+├── README.md                        # 项目总览
+│
+├── beps/                            # 协议增强提案
+│   ├── BEP-0001-process.md          # BEP 流程规范（元提案）
+│   ├── BEP-0002-matching-algo.md    # 匹配算法规范
+│   ├── BEP-0003-radar-dimensions.md # 六维雷达定义
+│   ├── BEP-0004-reputation.md       # 信誉系统规范
+│   ├── BEP-0005-endorsement.md      # 社区背书流程
+│   ├── BEP-0006-resource-economy.md # 资源经济模型
+│   └── template.md                  # BEP 提交模板
+│
+├── core/                            # 核心协议实现
+│   ├── matching/                    # 匹配引擎
+│   │   ├── src/
+│   │   │   ├── similarity.ts        # 加权余弦相似度
+│   │   │   ├── weights.ts           # 维度权重配置
+│   │   │   └── threshold.ts         # 阈值与激活逻辑
+│   │   ├── tests/
+│   │   └── package.json
+│   ├── radar/                       # 雷达计算引擎
+│   │   ├── src/
+│   │   │   ├── compute.ts           # AI 评估引擎
+│   │   │   ├── dimensions.ts        # 六维定义
+│   │   │   └── verifier.ts          # 验证者接口
+│   │   └── tests/
+│   └── reputation/                  # 信誉系统
+│       ├── src/
+│       │   ├── score.ts             # 信誉分计算
+│       │   ├── slash.ts             # 惩罚逻辑
+│       │   └── history.ts           # 信誉历史追踪
+│       └── tests/
+│
+├── schemas/                         # 数据标准
+│   ├── talent-profile.schema.json   # 人才档案 Schema
+│   ├── company-profile.schema.json  # 企业档案 Schema
+│   ├── job-posting.schema.json      # 岗位发布 Schema
+│   ├── endorsement.schema.json      # 背书数据 Schema
+│   └── credential.schema.json       # 凭证验证 Schema
+│
+├── contracts/                       # 智能合约接口
+│   ├── abi/                         # 合约 ABI 定义
+│   │   ├── TalentRegistry.json
+│   │   ├── JobMarket.json
+│   │   ├── EndorsementPool.json
+│   │   ├── ReputationBank.json
+│   │   └── ResourceEconomy.json
+│   ├── interfaces/                  # 接口规范文档
+│   │   ├── IEvaluator.md
+│   │   ├── IEndorser.md
+│   │   └── IMatcher.md
+│   └── events/                      # 事件规范
+│       └── event-spec.md
+│
+├── sdks/                            # 客户端 SDK
+│   ├── js/                          # JavaScript/TypeScript SDK
+│   │   ├── src/
+│   │   ├── tests/
+│   │   └── examples/
+│   ├── python/                      # Python SDK
+│   │   ├── src/
+│   │   ├── tests/
+│   │   └── examples/
+│   └── rust/                        # Rust SDK（规划中）
+│
+├── reference/                       # 参考实现
+│   ├── node/                        # 轻量级匹配节点
+│   │   ├── src/
+│   │   └── docker/
+│   ├── cli/                         # 命令行工具
+│   │   ├── src/
+│   │   └── README.md
+│   └── testnet/                     # 测试网部署脚本
+│       ├── docker-compose.yml
+│       └── README.md
+│
+├── docs/                            # 技术文档
+│   ├── architecture.md              # 系统架构文档
+│   ├── api-reference.md             # API 参考手册
+│   ├── deployment.md                # 部署指南
+│   ├── faq.md                       # 常见问题
+│   └── glossary.md                  # 术语表
+│
+└── tools/                           # 开发者工具
+    ├── schema-validator/            # Schema 验证器
+    ├── mock-data-generator/         # 测试数据生成器
+    └── benchmark/                   # 性能基准测试
+</code></pre>
+    </section>
+
+    <!-- 6. BEP 模板 -->
+    <section id="bep">
+      <h2>六、BEP 提案模板</h2>
+      <p>每个 BEP 必须遵循统一格式，确保提案的完整性和可审阅性。</p>
+
+      <pre><code>---
+BEP: &lt;编号&gt;
+Title: &lt;提案标题&gt;
+Author: &lt;作者名 &lt;邮箱&gt;&gt;
+Status: Draft | Review | Implementation | Audit | Active | Withdrawn
+Type: Core | Interface | Standard | Process | Economic | Informational
+Created: &lt;YYYY-MM-DD&gt;
+Requires: &lt;依赖的其他 BEP 编号（如有）&gt;
+Replaces: &lt;替代的旧 BEP 编号（如有）&gt;
+---
+
+## 摘要（Abstract）
+用 2-3 句话概括本提案的核心内容。
+
+## 动机（Motivation）
+- 当前协议存在什么问题？
+- 为什么需要这个变更？
+- 不采纳本提案会有什么后果？
+
+## 技术规格（Specification）
+### 变更内容
+详细描述协议变更的技术细节。
+
+### 向后兼容性
+- 本变更是否破坏向后兼容？
+- 如果需要升级，迁移路径是什么？
+- 旧版本节点如何处理新数据？
+
+### 安全考量
+- 本变更是否引入新的攻击向量？
+- 如何防范 Sybil 攻击、女巫攻击？
+- 是否有经济激励漏洞？
+
+## 参考实现（Reference Implementation）
+提供代码链接或伪代码，展示具体实现方式。
+
+## 测试用例（Test Cases）
+列出必须通过的测试场景。
+
+## 参考资料（References）
+相关论文、讨论链接、类似项目实现。
+
+## 版权（Copyright）
+本 BEP 以 AGPL v3 许可证发布。
+</code></pre>
+    </section>
+
+    <!-- 7. 贡献指南 -->
+    <section id="contrib">
+      <h2>七、贡献者指南</h2>
+
+      <h4>如何参与</h4>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="icon">💻</span> 代码贡献</div>
+          <ol>
+            <li>Fork 官方仓库到个人账号</li>
+            <li>创建功能分支：<code>git checkout -b feature/bep-xxx-description</code></li>
+            <li>提交代码（遵循 Conventional Commits 规范）</li>
+            <li>确保所有测试通过：<code>npm test</code></li>
+            <li>提交 Pull Request，关联相关 BEP</li>
+            <li>等待代码审查（至少 2 位核心开发者 Approval）</li>
+          </ol>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="icon">📝</span> 文档贡献</div>
+          <ol>
+            <li>在 Issues 中标记 <code>documentation</code> 标签</li>
+            <li>或直接在 GitHub 上编辑文档页面</li>
+            <li>提交 PR，描述改进内容</li>
+            <li>文档 PR 可由 1 位核心开发者合并</li>
+          </ol>
+        </div>
+      </div>
+
+      <h4>代码规范</h4>
+      <ul>
+        <li><strong>语言</strong>：TypeScript（核心逻辑）、Solidity（合约接口）、Rust（参考节点，可选）</li>
+        <li><strong>测试覆盖率</strong>：核心模块必须达到 80% 以上</li>
+        <li><strong>文档</strong>：所有公共 API 必须有 JSDoc / 类似文档注释</li>
+        <li><strong>Commit 规范</strong>：<code>type(scope): subject</code>，如 <code>feat(matching): add cross-chain skill dimension</code></li>
+      </ul>
+
+      <h4>贡献者激励</h4>
+      <table>
+        <thead>
+          <tr><th>贡献类型</th><th>激励</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>BEP 被采纳（Core/Interface）</td><td>5,000 算力点</td><td>对协议有实质影响的提案</td></tr>
+          <tr><td>BEP 被采纳（Standard/Process）</td><td>2,000 算力点</td><td>标准和流程类提案</td></tr>
+          <tr><td>代码合并（核心模块）</td><td>1,000-3,000 算力点</td><td>根据代码复杂度评估</td></tr>
+          <tr><td>代码合并（SDK/工具）</td><td>500-1,500 算力点</td><td>根据影响范围评估</td></tr>
+          <tr><td>安全漏洞报告（Critical）</td><td>10,000 算力点</td><td>可导致资金损失的漏洞</td></tr>
+          <tr><td>安全漏洞报告（High）</td><td>5,000 算力点</td><td>可导致数据泄露的漏洞</td></tr>
+          <tr><td>文档改进</td><td>100-500 算力点</td><td>根据改进质量评估</td></tr>
+          <tr><td>测试用例补充</td><td>200-800 算力点</td><td>提高测试覆盖率</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-info">
+        <strong>开发者等级制度</strong>
+        <p style="margin-top:8px;">根据累计贡献自动升级等级：</p>
+        <ul>
+          <li><strong>Contributor（贡献者）</strong>：任意代码/文档合并即获得</li>
+          <li><strong>Core Contributor（核心贡献者）</strong>：累计贡献值 >= 10,000 算力点，拥有 PR Review 权限</li>
+          <li><strong>Maintainer（维护者）</strong>：累计贡献值 >= 50,000 算力点，拥有合并权限</li>
+          <li><strong>BEP Editor（BEP 编辑）</strong>：由社区投票选出，负责 BEP 流程管理</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8. API 规范 -->
+    <section id="api">
+      <h2>八、API 接口规范</h2>
+      <p>协议层提供标准化的 GraphQL + REST 混合 API，确保任何客户端都可以接入。</p>
+
+      <h4>核心 API 分组</h4>
+      <table>
+        <thead>
+          <tr><th>API 分组</th><th>端点前缀</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Talent API</td><td><code>/api/v1/talents</code></td><td>人才档案查询、雷达数据、履历验证</td></tr>
+          <tr><td>Company API</td><td><code>/api/v1/companies</code></td><td>企业档案、评估报告、岗位列表</td></tr>
+          <tr><td>Matching API</td><td><code>/api/v1/match</code></td><td>智能匹配、相似度计算、推荐列表</td></tr>
+          <tr><td>Endorsement API</td><td><code>/api/v1/endorsements</code></td><td>背书提交、验证查询、争议申诉</td></tr>
+          <tr><td>Reputation API</td><td><code>/api/v1/reputation</code></td><td>信誉分查询、历史记录、Slash 记录</td></tr>
+          <tr><td>Contract API</td><td><code>/api/v1/contracts</code></td><td>合同创建、状态查询、结算记录</td></tr>
+          <tr><td>DAO API</td><td><code>/api/v1/dao</code></td><td>提案列表、投票、参数查询</td></tr>
+        </tbody>
+      </table>
+
+      <h4>GraphQL Schema 示例</h4>
+      <pre><code>type Talent {
+  id: ID!
+  name: String!
+  wallet: String!
+  radar: Radar!
+  reputation: Float!
+  resume: [ResumeItem!]!
+  portfolio: [PortfolioItem!]!
+  endorsements: [Endorsement!]!
+  resources: ResourceBalance!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Radar {
+  technical: Float!
+  collaboration: Float!
+  output: Float!
+  onchain: Float!
+  growth: Float!
+  reliability: Float!
+  computedAt: DateTime!
+  computeMethod: RadarComputeMethod!
+}
+
+type MatchResult {
+  talent: Talent!
+  job: Job!
+  similarity: Float!
+  dimensionScores: [DimensionScore!]!
+  computeCost: Int!  # 消耗的算力点
+  matchedAt: DateTime!
+}
+
+type Query {
+  talent(id: ID!): Talent
+  talents(filter: TalentFilter, limit: Int, offset: Int): [Talent!]!
+  match(jobId: ID!, options: MatchOptions): MatchResult!
+  company(id: ID!): Company
+  endorsements(targetId: ID!, targetType: String!): [Endorsement!]!
+  reputation(wallet: String!): ReputationProfile!
+}
+
+type Mutation {
+  createEndorsement(input: EndorsementInput!): Endorsement!
+  verifyCredential(input: VerifyInput!): VerificationResult!
+  submitEvaluation(input: EvaluationInput!): Evaluation!
+}
+</code></pre>
+    </section>
+
+    <!-- 9. 安全审计 -->
+    <section id="security">
+      <h2>九、安全与审计</h2>
+
+      <h4>安全披露政策</h4>
+      <div class="callout callout-danger">
+        <strong>发现安全漏洞？</strong>
+        <p style="margin-top:8px;">请勿在公开 Issues 中披露漏洞。请发送加密邮件至 <code>security@daotalentmesh.org</code>，使用 PGP 公钥加密（公钥在 <code>SECURITY.md</code> 中提供）。我们承诺在 48 小时内确认 receipt，并在修复后公开致谢。</p>
+      </div>
+
+      <h4>漏洞赏金等级</h4>
+      <table>
+        <thead>
+          <tr><th>等级</th><th>定义</th><th>赏金</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Critical</td><td>可导致资金直接损失或系统完全瘫痪</td><td>50,000 算力点</td></tr>
+          <tr><td>High</td><td>可导致数据泄露或大量用户受影响</td><td>20,000 算力点</td></tr>
+          <tr><td>Medium</td><td>局部功能受影响或存在绕过机制</td><td>5,000 算力点</td></tr>
+          <tr><td>Low</td><td>信息泄露或用户体验问题</td><td>1,000 算力点</td></tr>
+        </tbody>
+      </table>
+
+      <h4>审计计划</h4>
+      <ul>
+        <li><strong>季度内部审计</strong>：核心团队每季度进行代码安全审查</li>
+        <li><strong>年度第三方审计</strong>：委托知名安全公司（如 Trail of Bits、OpenZeppelin）进行独立审计</li>
+        <li><strong>BEP 安全审核</strong>：所有 Core 类型 BEP 必须经过安全研究员审核</li>
+        <li><strong>开源审计</strong>：鼓励社区安全研究者持续审查代码</li>
+      </ul>
+    </section>
+
+    <!-- 10. 开源路线图 -->
+    <section id="roadmap">
+      <h2>十、开源路线图</h2>
+
+      <div class="timeline">
+        <div class="timeline-item done">
+          <div class="timeline-date">Phase 0 · 2025 Q4（已完成）</div>
+          <div class="timeline-title">✅ 协议设计冻结</div>
+          <div class="timeline-desc">完成六维雷达定义、匹配算法规格、信誉系统规则、资源经济模型设计。BEP-0001 至 BEP-0006 草案完成。</div>
+        </div>
+        <div class="timeline-item done">
+          <div class="timeline-date">Phase 1 · 2026 Q1（已完成）</div>
+          <div class="timeline-title">✅ 原型验证</div>
+          <div class="timeline-desc">完成前端原型、数据模型验证、匹配算法基准测试、社区背书流程 MVP。</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Phase 2 · 2026 Q3</div>
+          <div class="timeline-title">🔧 协议层开源（当前阶段）</div>
+          <div class="timeline-desc">开源核心协议仓库（matching/radar/reputation）、数据 Schema、JavaScript SDK、BEP 治理框架上线。招募首批 10 位 Core Contributor。</div>
+        </div>
+        <div class="timeline-item pending">
+          <div class="timeline-date">Phase 3 · 2026 Q4</div>
+          <div class="timeline-title">⏳ 测试网开放</div>
+          <div class="timeline-desc">部署公开测试网，任何人可运行匹配节点。Python SDK 发布。首批第三方应用接入（3-5 个垂直场景）。</div>
+        </div>
+        <div class="timeline-item pending">
+          <div class="timeline-date">Phase 4 · 2027 Q1</div>
+          <div class="timeline-title">⏳ 主网上线 + 合约开源</div>
+          <div class="timeline-desc">智能合约 ABI 和接口规范完全开源。Rust SDK 发布。参考节点支持多链部署（Ethereum L2、Solana）。</div>
+        </div>
+        <div class="timeline-item pending">
+          <div class="timeline-date">Phase 5 · 2027 Q2+</div>
+          <div class="timeline-title">⏳ 生态繁荣</div>
+          <div class="timeline-desc">第三方节点占比超过 50%。BEP 提案超过 50 个。开发者社区超过 1,000 人。出现基于协议的垂直招聘平台（设计、法律、医疗等）。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. 商业模式 -->
+    <section id="business">
+      <h2>十一、商业模式：开源 ≠ 免费</h2>
+
+      <div class="callout callout-info">
+        <strong>核心理念</strong>
+        <p style="margin-top:8px;">DAO Talent Mesh 采用<strong>"开源协议 + 商业服务"</strong>的双轮驱动模式。协议免费使用，服务按需付费。这类似于 Red Hat（开源 Linux + 商业支持）或 MongoDB（开源数据库 + 托管服务）的模式。</p>
+      </div>
+
+      <h4>收入来源</h4>
+      <table>
+        <thead>
+          <tr><th>收入类型</th><th>说明</th><th>定价模式</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>企业 SaaS 订阅</td><td>闭源的企业级服务：高级认证、数据分析、定制对接</td><td>按月/年订阅，$499-$4,999/月</td></tr>
+          <tr><td>商业授权</td><td>希望在闭源产品中使用协议的企业购买 AGPL 豁免</td><td>一次性授权费 + 年度维护</td></tr>
+          <tr><td>撮合服务费</td><td>成功匹配后收取 2.5% 手续费（协议层面，所有接入方共享）</td><td>按交易额抽取</td></tr>
+          <tr><td>咨询服务</td><td>为大型企业客户提供协议集成咨询和技术支持</td><td>按项目收费</td></tr>
+          <tr><td>培训认证</td><td>开发者培训、评估者认证课程</td><td>按课程收费</td></tr>
+        </tbody>
+      </table>
+
+      <h4>成本结构</h4>
+      <ul>
+        <li><strong>协议开发</strong>：核心团队薪资（占总预算 40%）</li>
+        <li><strong>安全审计</strong>：季度内部 + 年度第三方审计（占 15%）</li>
+        <li><strong>社区运营</strong>：BEP 流程管理、开发者活动、文档维护（占 15%）</li>
+        <li><strong>基础设施</strong>：测试网、节点、存储、带宽（占 20%）</li>
+        <li><strong>法务合规</strong>：许可证管理、跨境合规、知识产权保护（占 10%）</li>
+      </ul>
+
+      <div class="callout callout-success">
+        <strong>为什么这个模式可持续？</strong>
+        <ul style="margin-top:8px;">
+          <li><strong>网络效应护城河</strong>：协议越开放，用户越多，匹配效率越高，平台价值越大</li>
+          <li><strong>数据飞轮</strong>：闭源服务层积累的市场数据和商业洞察形成差异化优势</li>
+          <li><strong>生态锁定</strong>：第三方应用基于协议开发，形成生态依赖</li>
+          <li><strong>品牌溢价</strong>：官方团队作为协议创始人和最大贡献者，拥有天然品牌信任</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 12. 合规说明 -->
+    <section id="compliance">
+      <h2>十二、合规说明</h2>
+
+      <h4>国内运营合规</h4>
+      <ul>
+        <li><strong>算力点（资源积分）</strong>属于平台内部积分，不可兑换为法币或任何链上资产，不受虚拟货币监管限制</li>
+        <li><strong>海外版 MESH Token</strong>仅限境外用户和境外服务器使用，与国内版本完全隔离</li>
+        <li><strong>数据存储</strong>：国内用户数据存储在境内服务器，符合《数据安全法》和《个人信息保护法》</li>
+        <li><strong>劳动关系</strong>：平台明确为"信息中介"角色，不承担雇主责任（需在用户协议中明确）</li>
+      </ul>
+
+      <h4>知识产权</h4>
+      <ul>
+        <li>所有开源代码的版权归 DAO Talent Mesh 基金会所有</li>
+        <li>贡献者通过 Pull Request 提交代码时，视为同意将版权转让给基金会（通过 CLA 协议）</li>
+        <li>基金会保留将开源代码用于商业授权的权利</li>
+        <li>第三方 fork 必须保留原始版权声明和 AGPL 许可证</li>
+      </ul>
+
+      <div class="callout callout-warn">
+        <strong>免责声明</strong>
+        <p style="margin-top:8px;">本开源计划文档仅供参考，具体法律实施需咨询专业律师。AGPL v3 许可证的法律效力取决于具体司法管辖区。商业授权条款以最终签署的法律文件为准。</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>DAO Talent Mesh Open Source Plan · Version 1.0 · 2026</p>
+      <p style="margin-top:4px;">Licensed under AGPL v3 · 协议层开源 · 服务层闭源 · 社区共治</p>
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>
