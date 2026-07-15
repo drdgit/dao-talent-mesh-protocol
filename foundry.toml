@@ -1,0 +1,21 @@
+[profile.default]
+src = "contracts/solidity"
+out = "out"
+libs = ["lib"]
+cache_path = "cache_forge"
+test = "contracts/test"
+
+remappings = [
+    "@openzeppelin/=lib/openzeppelin-contracts/",
+]
+
+# Solidity version
+solc = "0.8.20"
+optimizer = true
+optimizer_runs = 200
+
+# Gas reporting
+gas_reports = ["*"]
+
+# Fuzzing
+fuzz_runs = 256
