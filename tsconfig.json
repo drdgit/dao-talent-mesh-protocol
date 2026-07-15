@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    /* ===== 语言与模块 ===== */
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+
+    /* ===== 严格模式 ===== */
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": false,
+
+    /* ===== 输出 ===== */
+    "outDir": "./dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "noEmit": false,
+
+    /* ===== 互操作性 ===== */
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+
+    /* ===== 跳过库检查 (提速) ===== */
+    "skipLibCheck": true
+  },
+  "include": [
+    "protocol/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "protocol/__tests__/**/*",
+    "**/*.test.ts",
+    "**/*.spec.ts"
+  ]
+}

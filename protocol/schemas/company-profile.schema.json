@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dao-hr-matcher.org/schemas/company-profile.schema.json",
+  "title": "CompanyProfile",
+  "description": "DAO-HR Matcher 企业档案数据标准。定义去中心化自治组织、Web3 公司或项目方在 Matcher 协议中的完整画像，包括组织类型、链上钱包、质押资源、六维需求雷达和历史评估记录。",
+  "type": "object",
+  "required": ["id", "name", "type", "wallet"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "企业唯一标识符。推荐使用 DAO 治理合约地址或组织 DID。",
+      "type": "string",
+      "format": "uri",
+      "minLength": 1,
+      "examples": ["did:web:dao-hr-matcher.org:company:0x9876...efgh"]
+    },
+    "name": {
+      "description": "企业或 DAO 的显示名称。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "examples": ["Uniswap DAO", "MetaCartel Ventures"]
+    },
+    "type": {
+      "description": "组织类型分类。标识企业在 Web3 生态中的定位。",
+      "type": "string",
+      "enum": ["dao", "protocol", "defi", "nft", "gaming", "infrastructure", "auditing", "consulting", "other"],
+      "description": "组织类型"
+    },
+    "logo": {
+      "description": "企业 Logo 的 URI。支持 IPFS、Arweave 或传统 HTTP(S) 链接。",
+      "type": "string",
+      "format": "uri",
+      "examples": ["ipfs://QmExampleHash...", "https://example.com/logo.png"]
+    },
+    "verified": {
+      "description": "是否经过 DAO-HR Matcher 协议的身份验证。验证通过后可获得更高的协议信任权重。",
+      "type": "boolean",
+      "default": false
+    },
+    "reputation": {
+      "description": "企业链上声誉评分。综合历史招聘完成率、薪酬发放记录、合作方评价等计算。范围 0-1000。",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "default": 0
+    },
+    "wallet": {
+      "description": "企业的主链上金库或多签钱包地址。用于资源质押、薪酬发放和协议交互。",
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$",
+      "examples": ["0x9876543210abcdef9876543210abcdef98765432"]
+    },
+    "stakedResources": {
+      "description": "企业在协议中质押的资源清单。质押资源用于岗位发布、人才匹配的诚意证明。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tokenAddress", "amount"],
+        "properties": {
+          "tokenAddress": {
+            "description": "质押代币的合约地址",
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{40}$"
+          },
+          "amount": {
+            "description": "质押数量（含精度）",
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "unlockTime": {
+            "description": "解锁时间（ISO 8601 格式）",
+            "type": "string",
+            "format": "date-time"
+          },
+          "stakingTxHash": {
+            "description": "质押交易哈希",
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{64}$"
+          }
+        }
+      },
+      "maxItems": 100
+    },
+    "radar": {
+      "description": "六维需求雷达图数据。描述企业对人才六个维度的期望值。每个维度取值范围为 0-100 的整数。",
+      "type": "object",
+      "required": ["technical", "collaboration", "output", "onchain", "growth", "reliability"],
+      "additionalProperties": false,
+      "properties": {
+        "technical": {
+          "description": "技术能力期望。企业对候选人的技术深度、技术栈匹配度的期望值。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "collaboration": {
+          "description": "协作能力期望。对候选人团队协作、异步沟通、跨文化协作能力的期望。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "output": {
+          "description": "产出效率期望。对候选人的交付速度、工作节奏和产出稳定性的期望。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "onchain": {
+          "description": "链上活跃度期望。对候选人 Web3 原生程度、链上操作熟练度的期望。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "growth": {
+          "description": "成长潜力期望。对候选人学习能力、技术演进跟随度的期望。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reliability": {
+          "description": "可靠性期望。对候选人承诺兑现、长期合作的可靠度期望。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "evaluations": {
+      "description": "历史评估记录。来自已合作人才的评价和 DAO 治理评分。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evaluator", "score", "dimension"],
+        "properties": {
+          "evaluator": {
+            "description": "评估人（人才）的 DID 或钱包地址",
+            "type": "string",
+            "minLength": 1
+          },
+          "score": {
+            "description": "评估评分（1-5 星制）",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "dimension": {
+            "description": "评估维度（对应六维雷达之一或综合评价）",
+            "type": "string",
+            "enum": ["technical", "collaboration", "output", "onchain", "growth", "reliability", "overall"]
+          },
+          "comment": {
+            "description": "评估评论内容",
+            "type": "string",
+            "maxLength": 1024
+          },
+          "timestamp": {
+            "description": "评估时间",
+            "type": "string",
+            "format": "date-time"
+          },
+          "txHash": {
+            "description": "评估上链交易哈希",
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{64}$"
+          }
+        }
+      },
+      "maxItems": 500
+    }
+  }
+}

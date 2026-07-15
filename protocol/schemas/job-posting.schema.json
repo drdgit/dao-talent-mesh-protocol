@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dao-hr-matcher.org/schemas/job-posting.schema.json",
+  "title": "JobPosting",
+  "description": "DAO-HR Matcher 岗位发布数据标准。定义企业在协议中发布的招聘需求，包括岗位基本信息、六维能力要求、技术标签、薪酬范围、详细描述和质押要求。",
+  "type": "object",
+  "required": ["id", "title", "companyId", "radar"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "岗位唯一标识符。由协议自动生成的复合 ID（companyId + timestamp + nonce）。",
+      "type": "string",
+      "format": "uri",
+      "minLength": 1,
+      "examples": ["did:web:dao-hr-matcher.org:job:0xabcd...1234"]
+    },
+    "title": {
+      "description": "岗位名称。应简洁明了地描述角色定位。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "examples": ["Senior Solidity Developer", "DeFi Protocol Auditor", "Community Growth Lead"]
+    },
+    "companyId": {
+      "description": "发布企业的唯一标识。关联至 company-profile.schema.json 中的 id 字段。",
+      "type": "string",
+      "format": "uri",
+      "minLength": 1
+    },
+    "radar": {
+      "description": "六维能力需求雷达。定义本岗位对人才各维度的最低要求和期望值。每个维度取值范围为 0-100 的整数。",
+      "type": "object",
+      "required": ["technical", "collaboration", "output", "onchain", "growth", "reliability"],
+      "additionalProperties": false,
+      "properties": {
+        "technical": {
+          "description": "技术能力要求。岗位所需的核心技术水平和专业深度。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "collaboration": {
+          "description": "协作能力要求。岗位对团队协作、异步沟通和跨职能协调的要求程度。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "output": {
+          "description": "产出效率要求。岗位对交付速度和工作节奏的期望。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "onchain": {
+          "description": "链上活跃度要求。岗位对 Web3 原生操作能力和链上经验的要求。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "growth": {
+          "description": "成长潜力要求。岗位对候选人持续学习和适应新技术能力的要求。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reliability": {
+          "description": "可靠性要求。岗位对候选人稳定性和承诺兑现的期望。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "tags": {
+      "description": "岗位技术标签。用于快速筛选和匹配，支持标准化技能标签体系。",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "技术标签",
+        "examples": ["solidity", "rust", "defi", "nft-marketplace", "zero-knowledge", "layer2"]
+      },
+      "minItems": 1,
+      "maxItems": 30,
+      "uniqueItems": true
+    },
+    "salary": {
+      "description": "薪酬信息。支持多种代币和支付结构。",
+      "type": "object",
+      "required": ["amount", "token"],
+      "properties": {
+        "min": {
+          "description": "薪酬范围下限（月薪/时薪/项目制金额）",
+          "type": ["number", "string"]
+        },
+        "max": {
+          "description": "薪酬范围上限（月薪/时薪/项目制金额）",
+          "type": ["number", "string"]
+        },
+        "amount": {
+          "description": "固定薪酬金额（项目制或固定月薪时使用）",
+          "type": ["number", "string"]
+        },
+        "token": {
+          "description": "薪酬代币标识（如 ETH, USDC, DAI 或 ERC-20 代币地址）",
+          "type": "string",
+          "minLength": 1
+        },
+        "payType": {
+          "description": "支付方式",
+          "type": "string",
+          "enum": ["monthly", "hourly", "milestone", "bounty", "equity", "mixed"],
+          "default": "monthly"
+        },
+        "vesting": {
+          "description": "代币归属计划（如适用）",
+          "type": "object",
+          "properties": {
+            "cliff": {
+              "description": "悬崖期（月）",
+              "type": "integer",
+              "minimum": 0
+            },
+            "duration": {
+              "description": "总归属期（月）",
+              "type": "integer",
+              "minimum": 1
+            },
+            "interval": {
+              "description": "归属间隔（月）",
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        }
+      }
+    },
+    "desc": {
+      "description": "岗位详细描述。包含岗位职责、任职要求、团队介绍等完整信息。支持 Markdown 格式。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "stakeRequired": {
+      "description": "岗位发布所需的质押数量。企业需质押指定数量的资源以证明招聘诚意，防止恶意发布。",
+      "type": "object",
+      "required": ["amount", "token"],
+      "properties": {
+        "amount": {
+          "description": "需质押的代币数量",
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "token": {
+          "description": "质押代币标识或合约地址",
+          "type": "string",
+          "minLength": 1
+        },
+        "refundPolicy": {
+          "description": "退款策略。定义在何种条件下质押物可被退还或罚没。",
+          "type": "string",
+          "enum": ["full-refund", "partial-refund", "slashing", "escrow"],
+          "default": "escrow"
+        },
+        "lockPeriod": {
+          "description": "锁定周期（天）。岗位有效期内质押物不可提取。",
+          "type": "integer",
+          "minimum": 1,
+          "default": 30
+        }
+      }
+    }
+  }
+}

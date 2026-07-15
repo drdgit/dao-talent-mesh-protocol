@@ -1,0 +1,250 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dao-hr-matcher.org/schemas/talent-profile.schema.json",
+  "title": "TalentProfile",
+  "description": "DAO-HR Matcher 人才档案数据标准。定义个人贡献者在去中心化组织中的完整画像，包括六维能力雷达、链上钱包、声誉评分、履历、作品集、背书和资源信息。",
+  "type": "object",
+  "required": ["id", "name", "role", "wallet", "radar"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "人才唯一标识符。推荐使用 DID (Decentralized Identifier) 或链上唯一地址哈希。",
+      "type": "string",
+      "format": "uri",
+      "minLength": 1,
+      "examples": ["did:web:dao-hr-matcher.org:talent:0x1234...abcd"]
+    },
+    "name": {
+      "description": "人才的显示名称或化名。支持多语言，鼓励使用 ENS 或链上身份标识。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "examples": ["Alice.dev", "0xBob.eth"]
+    },
+    "role": {
+      "description": "主要职业角色或身份标签。允许使用多个角色标签来描述复合型人才。",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32,
+        "description": "角色标签",
+        "examples": ["Solidity Developer", "Protocol Designer", "Community Manager"]
+      },
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "wallet": {
+      "description": "人才的主链上钱包地址。用于身份验证、薪酬发放和质押操作。",
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$",
+      "examples": ["0x1234567890abcdef1234567890abcdef12345678"]
+    },
+    "radar": {
+      "description": "六维能力雷达图数据，量化评估人才在六个核心维度上的表现。每个维度取值范围为 0-100 的整数。",
+      "type": "object",
+      "required": ["technical", "collaboration", "output", "onchain", "growth", "reliability"],
+      "additionalProperties": false,
+      "properties": {
+        "technical": {
+          "description": "技术能力。涵盖编程技能、架构设计、代码质量、技术深度等维度的综合评估。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "collaboration": {
+          "description": "协作能力。衡量团队合作、沟通效率、跨团队协调和社区参与度。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "output": {
+          "description": "产出效率。评估任务交付速度、代码/文档产出量、里程碑达成率和交付质量。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "onchain": {
+          "description": "链上活跃度。基于链上交互数据量化，包括合约交互、治理参与、DeFi 操作、NFT 持有等。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "growth": {
+          "description": "成长潜力。通过学习曲线、技能演进速度、新技术适应能力和长期贡献趋势评估。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "reliability": {
+          "description": "可靠性。衡量承诺兑现率、出勤稳定性、响应及时性和长期合作信誉。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "reputation": {
+      "description": "链上声誉评分。由 DAO 治理和社区背书机制计算得出，范围 0-1000。",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "default": 0
+    },
+    "resume": {
+      "description": "履历记录数组。按时间倒序排列的工作经历、教育背景和 DAO 参与经历。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "org", "start"],
+        "properties": {
+          "title": {
+            "description": "职位或角色名称",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "org": {
+            "description": "组织名称或 DAO 标识",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "start": {
+            "description": "开始时间（ISO 8601 格式）",
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "description": "结束时间（ISO 8601 格式）。为空表示当前在职。",
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "description": {
+            "description": "职责描述和主要成就",
+            "type": "string",
+            "maxLength": 1024
+          },
+          "proof": {
+            "description": "链上证明或可验证凭证的 URI",
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "maxItems": 50
+    },
+    "portfolio": {
+      "description": "作品集数组。代表人才技术能力和项目经验的代表性作品。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "url"],
+        "properties": {
+          "title": {
+            "description": "作品名称",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "url": {
+            "description": "作品链接（GitHub PR、部署地址、IPFS 哈希等）",
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "description": "作品简介和技术亮点",
+            "type": "string",
+            "maxLength": 512
+          },
+          "tags": {
+            "description": "作品相关技术标签",
+            "type": "array",
+            "items": { "type": "string" },
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "contributionMetric": {
+            "description": "量化贡献指标（如代码行数、PR 数量、修复 Issue 数等）",
+            "type": "object",
+            "properties": {
+              "metric": { "type": "string" },
+              "value": { "type": ["number", "string"] }
+            }
+          }
+        }
+      },
+      "maxItems": 100
+    },
+    "endorsements": {
+      "description": "来自其他 DAO 成员或合作方的背书记录。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["endorser", "statement"],
+        "properties": {
+          "endorser": {
+            "description": "背书人的 DID 或钱包地址",
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "description": "背书内容描述",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "weight": {
+            "description": "背书权重（背书人自身声誉越高，权重越大）",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.5
+          },
+          "timestamp": {
+            "description": "背书时间",
+            "type": "string",
+            "format": "date-time"
+          },
+          "txHash": {
+            "description": "背书上链交易哈希",
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{64}$"
+          }
+        }
+      },
+      "maxItems": 200
+    },
+    "resources": {
+      "description": "人才持有的可质押资源或技能凭证。用于 DAO 资源池的匹配和质押。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": {
+            "description": "资源类型（token, badge, credential, skill-certificate）",
+            "type": "string",
+            "enum": ["token", "badge", "credential", "skill-certificate"]
+          },
+          "id": {
+            "description": "资源唯一标识",
+            "type": "string",
+            "minLength": 1
+          },
+          "amount": {
+            "description": "资源数量（适用于 token 类型）",
+            "type": "number",
+            "minimum": 0
+          },
+          "issuer": {
+            "description": "资源发行方 DID",
+            "type": "string"
+          }
+        }
+      },
+      "maxItems": 50
+    }
+  }
+}

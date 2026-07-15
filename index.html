@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAO Talent Mesh - 去中心化人才匹配网络</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ========== 角色选择入口 ========== -->
+    <div id="landing" class="landing-overlay">
+        <div class="landing-content">
+            <div class="landing-logo">
+                <span class="logo-icon">◈</span>
+                <span class="logo-text">DAO Talent Mesh</span>
+            </div>
+            <p class="landing-subtitle">原子化社会的人才连接协议</p>
+
+            <div class="entry-matrix">
+                <div class="entry-row">
+                    <div class="entry-label">你是谁</div>
+                    <div class="entry-cards">
+                        <div class="role-card" data-role="enterprise" onclick="selectRole('enterprise')">
+                            <div class="role-icon">🏢</div>
+                            <h3>我是企业</h3>
+                            <p>发布岗位 · 管理团队 · 长期雇佣</p>
+                        </div>
+                        <div class="role-card" data-role="talent" onclick="selectRole('talent')">
+                            <div class="role-icon">👤</div>
+                            <h3>我是人才</h3>
+                            <p>完善档案 · 匹配岗位 · 获得收入</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="entry-divider"></div>
+                <div class="entry-row">
+                    <div class="entry-label">你要做什么</div>
+                    <div class="entry-cards">
+                        <div class="role-card quick" data-role="poster" onclick="selectRole('poster')">
+                            <div class="role-icon">🎯</div>
+                            <h3>我有需求</h3>
+                            <p>发布一个任务 · 匹配合适的人 · 即时协作</p>
+                            <ul class="role-features">
+                                <li>不需要注册企业，个人也能发布需求</li>
+                                <li>写一段描述，系统自动匹配技能供给方</li>
+                                <li>按任务/里程碑结算，最小粒度协作</li>
+                            </ul>
+                        </div>
+                        <div class="role-card quick" data-role="provider" onclick="selectRole('provider')">
+                            <div class="role-icon">⚡</div>
+                            <h3>我有技能</h3>
+                            <p>展示能力 · 接收任务 · 按交付获得报酬</p>
+                            <ul class="role-features">
+                                <li>不需要求职，按自己的能力接收任务</li>
+                                <li>发布技能标签，需求方自动找到你</li>
+                                <li>交付即结算，法币 + 算力资源双轨收入</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="landing-note">选择入口后即可体验系统 · 当前为演示原型</p>
+        </div>
+    </div>
+
+    <div id="app" style="display:none">
+        <header class="main-header">
+            <div class="logo">
+                <span class="logo-icon">◈</span>
+                <span class="logo-text">DAO Talent Mesh</span>
+            </div>
+            <nav class="main-nav" id="main-nav">
+                <button class="nav-btn active" data-view="market">市场脉冲</button>
+                <button class="nav-btn" data-view="talent">人才雷达</button>
+                <button class="nav-btn" data-view="company">企业需求</button>
+                <button class="nav-btn" data-view="matching">智能匹配</button>
+                <button class="nav-btn" data-view="contract">智能合同</button>
+                <button class="nav-btn" data-view="settlement">结算中心</button>
+                <button class="nav-btn" data-view="evaluator">社区评估</button>
+                <button class="nav-btn" data-view="resource">资源经济</button>
+                <button class="nav-btn" data-view="dao">DAO治理</button>
+            </nav>
+            <div class="role-switcher" id="role-switcher" style="display:none">
+                <span class="role-badge" id="current-role-badge">企业模式</span>
+                <button class="btn-switch-role" onclick="showLanding()">切换角色</button>
+            </div>
+            <div class="resource-balance" id="header-resource-balance">
+                <span>🖥️</span>
+                <span id="user-token-display">12,500 算力点</span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD (角色专属工作台，默认首页) -->
+        <section id="view-dashboard" class="view active">
+            <div id="dashboard-content"></div>
+        </section>
+
+        <!-- MARKET -->
+        <section id="view-market" class="view active">
+            <div class="market-hero">
+                <div class="market-title">
+                    <h1>市场供需脉冲</h1>
+                    <p class="subtitle">像 BitTorrent 一样，错配触发响应，平衡自动休眠</p>
+                </div>
+                <div class="market-gauges">
+                    <div class="gauge-card">
+                        <div class="gauge-label">供需错配指数</div>
+                        <div class="gauge-value" id="mismatch-index">72.4</div>
+                        <div class="gauge-bar"><div class="gauge-fill high" id="mismatch-bar" style="width:72.4%"></div></div>
+                        <div class="gauge-status high">高错配 · 系统全速运转</div>
+                    </div>
+                    <div class="gauge-card">
+                        <div class="gauge-label">市场活跃度</div>
+                        <div class="gauge-value" id="market-activity">86%</div>
+                        <div class="gauge-bar"><div class="gauge-fill active" id="activity-bar" style="width:86%"></div></div>
+                        <div class="gauge-status">匹配引擎运行中</div>
+                    </div>
+                    <div class="gauge-card">
+                        <div class="gauge-label">休眠节点比例</div>
+                        <div class="gauge-value" id="dormant-ratio">14%</div>
+                        <div class="gauge-bar"><div class="gauge-fill dormant" id="dormant-bar" style="width:14%"></div></div>
+                        <div class="gauge-status">等待下次需求响应</div>
+                    </div>
+                    <div class="gauge-card">
+                        <div class="gauge-label">今日资源燃烧</div>
+                        <div class="gauge-value" id="token-burned" style="color:var(--danger)">4,230</div>
+                        <div class="gauge-bar"><div class="gauge-fill high" id="burn-bar" style="width:42%"></div></div>
+                        <div class="gauge-status">通缩机制运行中</div>
+                    </div>
+                </div>
+            </div>
+            <div class="market-grid">
+                <div class="panel">
+                    <div class="panel-header"><h3>实时供需流动</h3><span class="live-badge">LIVE</span></div>
+                    <div class="flow-visualization"><canvas id="flow-canvas"></canvas>
+                        <div class="flow-overlay">
+                            <div class="flow-stat"><span class="flow-number" id="talent-pool">2,847</span><span class="flow-label">活跃人才</span></div>
+                            <div class="flow-connector">⇄</div>
+                            <div class="flow-stat"><span class="flow-number" id="job-pool">1,203</span><span class="flow-label">开放岗位</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header"><h3>错配热力图</h3></div>
+                    <div class="heatmap-container" id="sector-heatmap"></div>
+                </div>
+            </div>
+            <div class="market-log">
+                <div class="panel">
+                    <div class="panel-header"><h3>系统事件日志</h3></div>
+                    <div class="log-container" id="system-log"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TALENT -->
+        <section id="view-talent" class="view">
+            <div class="talent-layout">
+                <div class="talent-sidebar">
+                    <div class="panel">
+                        <div class="panel-header"><h3>人才库</h3></div>
+                        <div class="talent-search"><input type="text" placeholder="搜索人才..." id="talent-search"></div>
+                        <div class="talent-list" id="talent-list"></div>
+                    </div>
+                </div>
+                <div class="talent-main">
+                    <div class="panel radar-panel">
+                        <div class="panel-header">
+                            <h3>六维能力雷达</h3>
+                            <span class="wallet-badge" id="selected-wallet">0x7a3f...9e2d</span>
+                        </div>
+                        <div class="radar-container">
+                            <canvas id="radar-canvas" width="500" height="400"></canvas>
+                            <div class="radar-legend">
+                                <div class="legend-item"><span class="legend-color" style="background:#00d4aa"></span><span class="legend-label">当前人才</span></div>
+                                <div class="legend-item"><span class="legend-color" style="background:#ff6b6b"></span><span class="legend-label">岗位需求</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="talent-details-grid">
+                        <div class="panel detail-card">
+                            <div class="detail-header"><span class="detail-icon">💼</span><h4>链上履历</h4></div>
+                            <div class="detail-content" id="onchain-resume"></div>
+                        </div>
+                        <div class="panel detail-card">
+                            <div class="detail-header"><span class="detail-icon">🎨</span><h4>作品与贡献</h4></div>
+                            <div class="detail-content" id="portfolio-content"></div>
+                        </div>
+                        <div class="panel detail-card">
+                            <div class="detail-header"><span class="detail-icon">🗣️</span><h4>同事评价</h4></div>
+                            <div class="detail-content" id="reviews-content"></div>
+                        </div>
+                        <div class="panel detail-card">
+                            <div class="detail-header"><span class="detail-icon">🖥️</span><h4>资源活动</h4></div>
+                            <div class="detail-content" id="resource-content"></div>
+                        </div>
+                    </div>
+                    <!-- 社区背书面板 -->
+                    <div class="panel" id="talent-endorsements-panel" style="margin-top:16px">
+                        <div class="panel-header">
+                            <h3>社区背书</h3>
+                            <span style="font-size:11px;color:var(--text-secondary)">来自前同事、客户、同行和用户的真实评价</span>
+                        </div>
+                        <div id="talent-endorsements" style="padding:0 16px 16px"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMPANY -->
+        <section id="view-company" class="view">
+            <div class="company-layout">
+                <div class="talent-sidebar">
+                    <div class="panel">
+                        <div class="panel-header"><h3>企业库</h3></div>
+                        <div class="company-list" id="company-list"></div>
+                    </div>
+                </div>
+                <div class="talent-main">
+                    <div class="panel radar-panel">
+                        <div class="panel-header">
+                            <h3 id="company-radar-title">企业信誉雷达</h3>
+                            <span class="wallet-badge" id="company-wallet">--</span>
+                        </div>
+                        <div class="radar-container">
+                            <canvas id="company-radar-canvas" width="500" height="400"></canvas>
+                            <div class="radar-legend" id="company-radar-legend"></div>
+                        </div>
+                    </div>
+                    <div class="company-detail-grid" id="company-detail"></div>
+                    <div class="panel" id="company-evaluations-panel" style="display:none">
+                        <div class="panel-header"><h3>评估报告</h3><span class="live-badge" id="company-verify-badge" style="display:none"></span></div>
+                        <div id="company-evaluations"></div>
+                    </div>
+                    <div class="panel" id="company-endorsements-panel" style="display:none">
+                        <div class="panel-header">
+                            <h3>社区背书</h3>
+                            <span style="font-size:11px;color:var(--text-secondary)">来自前员工、用户、合作方和同行的真实声音</span>
+                        </div>
+                        <div id="company-endorsements" style="padding:0 16px 16px"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header"><h3>开放岗位</h3><span id="new-job-btn" style="display:none"></span></div>
+                        <div id="company-jobs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MATCHING -->
+        <section id="view-matching" class="view">
+            <div class="matching-layout">
+                <div class="matching-controls">
+                    <div class="panel">
+                        <div class="panel-header"><h3>匹配控制台</h3></div>
+                        <div class="control-group">
+                            <label>岗位筛选</label>
+                            <select id="job-filter"><option value="all">全部岗位</option></select>
+                        </div>
+                        <div class="control-group">
+                            <label>相似度阈值</label>
+                            <input type="range" id="threshold-slider" min="50" max="95" value="70">
+                            <span class="threshold-value" id="threshold-display">70%</span>
+                        </div>
+                        <div class="control-group">
+                            <label>权重配置</label>
+                            <div class="weight-sliders" id="weight-sliders"></div>
+                        </div>
+                        <div class="compute-section">
+                            <label>🧮 算力匹配</label>
+                            <div class="compute-info">
+                                <span class="compute-label">消耗算力点提升优先级</span>
+                                <span class="compute-value" id="compute-cost">50 算力点</span>
+                            </div>
+                            <input type="range" class="compute-slider" id="compute-slider" min="0" max="500" value="50" step="10">
+                            <div class="compute-desc">消耗更多算力点可获得更精准的匹配结果和更高的曝光优先级。基础匹配免费，加速匹配消耗算力点。</div>
+                        </div>
+                        <button class="btn-primary" id="run-match">开始智能匹配</button>
+                        <button class="btn-resource" id="stake-match">质押算力点获取永久算力加成</button>
+                    </div>
+                </div>
+                <div class="matching-results">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>匹配结果</h3>
+                            <span class="match-count" id="match-count">0 个匹配</span>
+                        </div>
+                        <div class="match-list" id="match-list">
+                            <div class="match-empty"><p>点击「开始智能匹配」查看结果</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTRACT -->
+        <section id="view-contract" class="view">
+            <div class="contract-hero">
+                <div class="contract-title">
+                    <h1>智能合同管理</h1>
+                    <p class="subtitle">链上劳动合同 · 条款自动执行 · 到期自动提醒 · 纠纷链上仲裁</p>
+                </div>
+                <div class="contract-stats">
+                    <div class="evaluator-stat-card">
+                        <div class="eval-stat-value" id="active-contracts">347</div>
+                        <div class="eval-stat-label">活跃合同</div>
+                    </div>
+                    <div class="evaluator-stat-card">
+                        <div class="eval-stat-value" id="completed-contracts">2,156</div>
+                        <div class="eval-stat-label">已完成合同</div>
+                    </div>
+                    <div class="evaluator-stat-card">
+                        <div class="eval-stat-value" style="color:var(--danger)">12</div>
+                        <div class="eval-stat-label">待仲裁纠纷</div>
+                    </div>
+                </div>
+            </div>
+            <div class="contract-layout">
+                <div class="panel">
+                    <div class="panel-header"><h3>我的合同</h3><button class="btn-small" id="new-contract-btn">+ 创建合同</button></div>
+                    <div class="contract-list" id="contract-list"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header"><h3>合同详情</h3></div>
+                    <div id="contract-detail" class="contract-detail-panel">
+                        <div class="match-empty"><p>选择一个合同查看详情</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTLEMENT -->
+        <section id="view-settlement" class="view">
+            <div class="settlement-hero">
+                <div class="contract-title">
+                    <h1>结算中心</h1>
+                    <p class="subtitle">法币与算力资源双轨结算 · 智能合约自动发放 · 到期秒级到账</p>
+                </div>
+                <div class="contract-stats">
+                    <div class="evaluator-stat-card">
+                        <div class="eval-stat-value" style="color:var(--accent)">$2.8M</div>
+                        <div class="eval-stat-label">本月结算总额 (法币)</div>
+                    </div>
+                    <div class="evaluator-stat-card">
+                        <div class="eval-stat-value" style="color:var(--resource-gold)">89万 算力点</div>
+                        <div class="eval-stat-label">本月结算总额 (算力资源)</div>
+                    </div>
+                    <div class="evaluator-stat-card">
+                        <div class="eval-stat-value">99.7%</div>
+                        <div class="eval-stat-label">按时发放率</div>
+                    </div>
+                </div>
+            </div>
+            <div class="settlement-layout">
+                <div class="panel">
+                    <div class="panel-header"><h3>结算记录</h3><span class="live-badge">LIVE</span></div>
+                    <div class="settlement-list" id="settlement-list"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header"><h3>结算配置</h3></div>
+                    <div id="settlement-config" class="stake-panel"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EVALUATOR -->
+        <section id="view-evaluator" class="view">
+            <div class="evaluator-hero">
+                <div class="evaluator-stat-card">
+                    <div class="eval-stat-value">1,247</div>
+                    <div class="eval-stat-label">活跃评估者</div>
+                </div>
+                <div class="evaluator-stat-card">
+                    <div class="eval-stat-value">8,934</div>
+                    <div class="eval-stat-label">已完成评估</div>
+                </div>
+                <div class="evaluator-stat-card">
+                    <div class="eval-stat-value">2.4M</div>
+                    <div class="eval-stat-label">累计发放算力点</div>
+                </div>
+            </div>
+            <div class="evaluator-layout">
+                <div class="panel">
+                    <div class="panel-header"><h3>待评估任务</h3><button class="btn-small" id="refresh-tasks">刷新</button></div>
+                    <div class="task-list" id="task-list"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header"><h3>评估者排行榜</h3></div>
+                    <div class="evaluator-list" id="evaluator-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 资源经济 -->
+        <section id="view-resource" class="view">
+            <div class="resource-economy-grid">
+                <div class="resource-stat-card">
+                    <div class="resource-stat-value" id="resource-total">845万</div>
+                    <div class="resource-stat-label">资源流通总量</div>
+                    <div class="resource-stat-change up">+5.2%</div>
+                </div>
+                <div class="resource-stat-card">
+                    <div class="resource-stat-value" id="resource-supply">367万</div>
+                    <div class="resource-stat-label">已质押</div>
+                    <div class="resource-stat-change up">+8.3%</div>
+                </div>
+                <div class="resource-stat-card">
+                    <div class="resource-stat-value" id="resource-burned">123万</div>
+                    <div class="resource-stat-label">已燃烧</div>
+                    <div class="resource-stat-change up">通缩中</div>
+                </div>
+                <div class="resource-stat-card">
+                    <div class="resource-stat-value" id="resource-pool">89万</div>
+                    <div class="resource-stat-label">公共资源池</div>
+                    <div class="resource-stat-change up">+12.1%</div>
+                </div>
+            </div>
+            <div class="resource-flow-layout">
+                <div class="panel">
+                    <div class="panel-header"><h3>资源流向</h3></div>
+                    <div class="stake-panel" id="resource-flow-list"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header"><h3>我的资源</h3></div>
+                    <div class="stake-panel">
+                        <div class="stake-row">
+                            <div>
+                                <div class="stake-label">可用余额</div>
+                                <div class="stake-desc">GPU小时 · API额度 · 工具订阅</div>
+                            </div>
+                            <div class="stake-value" id="my-balance">12,500 算力点</div>
+                        </div>
+                        <div class="stake-row">
+                            <div>
+                                <div class="stake-label">已质押</div>
+                                <div class="stake-desc">用于算力加成与治理投票</div>
+                            </div>
+                            <div class="stake-value" id="my-staked">3,000 算力点</div>
+                        </div>
+                        <div class="stake-row">
+                            <div>
+                                <div class="stake-label">算力等级</div>
+                                <div class="stake-desc">匹配优先级与曝光权重</div>
+                            </div>
+                            <div class="stake-value" style="color:var(--accent)">Lv.3</div>
+                        </div>
+                        <div class="stake-row">
+                            <div>
+                                <div class="stake-label">累计收益</div>
+                                <div class="stake-desc">评估奖励 + 匹配分红 + 燃烧池分配</div>
+                            </div>
+                            <div class="stake-value" id="my-earned">8,400 算力点</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DAO -->
+        <section id="view-dao" class="view">
+            <div class="dao-layout">
+                <div class="dao-stats">
+                    <div class="stat-card"><div class="stat-value">12,847</div><div class="stat-label">治理代币持有者</div></div>
+                    <div class="stat-card"><div class="stat-value">342</div><div class="stat-label">已执行提案</div></div>
+                    <div class="stat-card"><div class="stat-value">78.3%</div><div class="stat-label">平均参与率</div></div>
+                    <div class="stat-card"><div class="stat-value">24h</div><div class="stat-label">平均投票周期</div></div>
+                </div>
+                <div class="dao-grid">
+                    <div class="panel">
+                        <div class="panel-header"><h3>活跃提案</h3><button class="btn-small" id="new-proposal">+ 新建提案</button></div>
+                        <div class="proposal-list" id="proposal-list"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header"><h3>参数治理面板</h3></div>
+                        <div class="param-list" id="param-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/radar.js"></script>
+    <script src="js/matching.js"></script>
+    <script src="js/market.js"></script>
+    <script src="js/dao.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
